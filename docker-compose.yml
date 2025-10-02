@@ -1,0 +1,27 @@
+version: "3.8"
+
+services:
+  backend:
+    image: torch/jupyterlab
+    container_name: sam_docker
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+    ports:
+      - "8585:8888"  # JupyterLab
+      - "8002:8002"  # FastAPI / uvicorn
+    shm_size: 4gb
+    runtime: nvidia
+    volumes:
+      - ~/sam2_api:/workspace
+      - pip_cache:/root/.cache/pip # to cache installed packages so that they don't need to be re-downloaded on the next run
+    working_dir: /workspace
+    command: >
+      bash -c "pip install -r requirements.txt && PYTHONPATH=. python src/app.py"
+volumes:
+  pip_cache:
